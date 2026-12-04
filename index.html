@@ -533,7 +533,17 @@ function addT(){var v=$("tpx").value.trim();if(!v)return;S.tasks.push({id:"t"+Da
 $("tsv").onclick=addT;$("tcx").onclick=function(){$("tdlg").close()};$("tpx").onkeydown=function(e){if(e.key==="Enter")addT()};
 function addP(){var v=$("ppx").value.trim();if(!v)return;S.plan.push({id:"p"+Date.now(),time:$("ppt").value||"09:00",t:v,date:tdate(pd),done:0});save();$("pdlg").close();render()}
 $("psv").onclick=addP;$("pcx").onclick=function(){$("pdlg").close()};$("ppx").onkeydown=function(e){if(e.key==="Enter")addP()};
-render();
+function impPlan(){var h=location.hash||"";if(h.indexOf("#addplan=")!==0)return;var it;
+ try{it=JSON.parse(decodeURIComponent(h.slice(9)))}catch(e){it=null}
+ try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""}
+ if(!Array.isArray(it))return;var n=0,d0=null;
+ it.forEach(function(a){if(!a||!/^\d{4}-\d{2}-\d{2}$/.test(a.date||"")||!/^\d{2}:\d{2}$/.test(a.time||"")||!a.t)return;var t=String(a.t).slice(0,80);
+  if(S.plan.some(function(p){return p.date===a.date&&p.time===a.time&&p.t===t}))return;
+  S.plan.push({id:"p"+Date.now()+"_"+n,time:a.time,t:t,date:a.date,done:0});n++;if(!d0||a.date<d0)d0=a.date});
+ if(n){save();sec="pl";pd=Math.round((new Date(d0+"T00:00:00")-today)/864e5)}
+ render();toast(n?(L==="ru"?"Добавлено в план: "+n:L==="en"?"Added to plan: "+n:"Жоспарға қосылды: "+n):(L==="ru"?"Уже есть в плане":L==="en"?"Already in plan":"Жоспарда бұрыннан бар"))}
+window.addEventListener("hashchange",impPlan);
+render();impPlan();
 </script>
 </body>
 </html>
